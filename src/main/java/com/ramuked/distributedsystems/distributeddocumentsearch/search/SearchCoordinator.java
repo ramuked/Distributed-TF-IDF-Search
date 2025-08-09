@@ -71,6 +71,7 @@ public class SearchCoordinator implements OnRequestCallback {
     private List<SearchModel.Response.DocumentStats> aggregateResults(List<Result> results, List<String> terms){
         Map<String, DocumentData> allDocumentResults = new HashMap<>();
         for(Result result : results){
+            System.out.println(result.getDocumentToDocumentData());
             allDocumentResults.putAll(result.getDocumentToDocumentData());
         }
 
@@ -83,6 +84,8 @@ public class SearchCoordinator implements OnRequestCallback {
         for(Map.Entry<Double, List<String>> docScorePair : scoreToDocuments.entrySet()){
             double score = docScorePair.getKey();
             for(String document  : docScorePair.getValue()){
+                System.out.println("Document "+ document +" score: "+score);
+
                 File documentPath = new File(document);
                 SearchModel.Response.DocumentStats documentStats = SearchModel.Response.DocumentStats.newBuilder().
                         setScore(score).setDocumentName(documentPath.getName()).

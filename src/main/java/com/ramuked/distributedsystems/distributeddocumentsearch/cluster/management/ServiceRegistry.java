@@ -19,17 +19,21 @@ public class ServiceRegistry implements Watcher {
 
     public ServiceRegistry(ZooKeeper zooKeeper, String serviceRegistryZNode) throws InterruptedException, KeeperException {
         this.zooKeeper = zooKeeper;
-        createServiceRegistryZNode();
         this.serviceRegistryZNode = serviceRegistryZNode;
+        createServiceRegistryZNode();
     }
 
     public void createServiceRegistryZNode() throws InterruptedException, KeeperException {
-        if(zooKeeper.exists(Constants.NameSpaces.REGISTRY_NAMESPACE, false) == null){
-            zooKeeper.create(Constants.NameSpaces.REGISTRY_NAMESPACE, new byte[]{}, ZooDefs.Ids.OPEN_ACL_UNSAFE, CreateMode.PERSISTENT);
+        if(zooKeeper.exists(serviceRegistryZNode, false) == null){
+            zooKeeper.create(serviceRegistryZNode, new byte[]{}, ZooDefs.Ids.OPEN_ACL_UNSAFE, CreateMode.PERSISTENT);
         }
     }
 
     public void registerToCluster(String metadata){
+        if (currentZNodeName != null) {
+            System.out.println("Already registered to service registry");
+            return;
+        }
         try {
             this.currentZNodeName = zooKeeper.create(serviceRegistryZNode+"/n_", metadata.getBytes(),
                     ZooDefs.Ids.OPEN_ACL_UNSAFE, CreateMode.EPHEMERAL_SEQUENTIAL);
@@ -59,10 +63,10 @@ public class ServiceRegistry implements Watcher {
 
     public void updateAddressList() throws InterruptedException, KeeperException {
 
-            List<String> workerZNodes = zooKeeper.getChildren(Constants.NameSpaces.REGISTRY_NAMESPACE, false);
+            List<String> workerZNodes = zooKeeper.getChildren(Constants.NameSpaces.WORKER_NAMESPACE, this);
             List<String> addresses = new ArrayList<>(workerZNodes.size());
             for(String node : workerZNodes){
-                String workerZNodeFullPath = Constants.NameSpaces.REGISTRY_NAMESPACE+"/"+node;
+                String workerZNodeFullPath = Constants.NameSpaces.WORKER_NAMESPACE+"/"+node;
                 byte[] data = zooKeeper.getData(workerZNodeFullPath, false, null);
                 String address = new String(data, StandardCharsets.UTF_8);
                 addresses.add(address);

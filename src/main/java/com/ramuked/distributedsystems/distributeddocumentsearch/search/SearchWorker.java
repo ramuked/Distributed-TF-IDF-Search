@@ -18,7 +18,10 @@ public class SearchWorker implements OnRequestCallback {
 
     @Override
     public byte[] handleRequest(byte[] requestPayload) {
+        System.out.println("Received Some Task");
         Task task = (Task) SerializationUtils.deserialize(requestPayload);
+        System.out.println("Search Terms:"+task.getSearchTerms());
+        System.out.println("Documents :"+task.getDocuments());
         Result result = createResult(task);
         return SerializationUtils.serialize(result);
     }

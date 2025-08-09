@@ -33,9 +33,11 @@ public class OnElectionAction implements OnElectionCallback {
 
         SearchCoordinator searchCoordinator = new SearchCoordinator(workerServiceRegistry, new WebClient());
         webServer = new WebServer(port, searchCoordinator);
+        webServer.startServer();
 
         try {
-            String currentServerAddress = String.format("https://%s:%d%s", InetAddress.getLocalHost().getCanonicalHostName(), port, searchCoordinator.getEndpoint());
+            String currentServerAddress = String.format("http://%s:%d%s", InetAddress.getLocalHost().getCanonicalHostName(), port, searchCoordinator.getEndpoint());
+            coordinatorsServiceRegistry.registerToCluster(currentServerAddress);
         } catch (UnknownHostException e) {
             throw new RuntimeException(e);
         }
@@ -45,10 +47,13 @@ public class OnElectionAction implements OnElectionCallback {
     @Override
     public void onWorker(){
         SearchWorker searchWorker = new SearchWorker();
-        webServer = new WebServer(port, searchWorker);
-        webServer.startServer();
+        if (webServer == null) {
+            webServer = new WebServer(port, searchWorker);
+            webServer.startServer();
+        }
+
         try {
-            String currentServerAddress = String.format("https://%s:%d%s", InetAddress.getLocalHost().getCanonicalHostName(), port, searchWorker.getEndpoint());
+            String currentServerAddress = String.format("http://%s:%d%s", InetAddress.getLocalHost().getCanonicalHostName(), port, searchWorker.getEndpoint());
             workerServiceRegistry.registerToCluster(currentServerAddress);
 
         } catch (UnknownHostException e) {

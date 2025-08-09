@@ -4,11 +4,9 @@ import com.ramuked.distributedsystems.distributeddocumentsearch.constants.Consta
 import org.apache.zookeeper.*;
 import org.apache.zookeeper.data.Stat;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.apache.zookeeper.Watcher.Event.EventType.NodeDeleted;
 
 public class LeaderElection implements Watcher {
 
@@ -16,9 +14,10 @@ public class LeaderElection implements Watcher {
     private final ZooKeeper zooKeeper;
     private final OnElectionCallback onElectionCallback;
 
-    public LeaderElection(ZooKeeper zooKeeper, OnElectionCallback onElectionCallback){
+    public LeaderElection(ZooKeeper zooKeeper, OnElectionCallback onElectionCallback) throws InterruptedException, KeeperException {
         this.zooKeeper = zooKeeper;
         this.onElectionCallback = onElectionCallback;
+        volunteerForLeadership();
     }
 
     private void volunteerForLeadership() throws InterruptedException, KeeperException {
@@ -41,6 +40,7 @@ public class LeaderElection implements Watcher {
         while(predecessorStat == null){
             List<String> children = zooKeeper.getChildren(Constants.NameSpaces.ELECTION_NAMESPACE, false);
             Collections.sort(children);
+            System.out.println("Total Nodes : "+children.size());
             String smallestChild = children.get(0);
             if(smallestChild.equals(currentZNodeName)){
                 System.out.println("Elected to be the Leader Node");
@@ -56,7 +56,7 @@ public class LeaderElection implements Watcher {
         }
         System.out.println("Not the Leader Node");
         System.out.println("Watching Predecessor Znode : "+predecessorZNodeName);
-        onElectionCallback.onElectedToBeWorker();
+        onElectionCallback.onWorker();
     }
 
     @Override

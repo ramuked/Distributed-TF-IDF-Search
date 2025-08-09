@@ -16,7 +16,8 @@ public class WebClient {
     }
 
     public CompletableFuture<Result> sendTask(String url, byte[] requestPayload){
-        HttpRequest httpRequest = HttpRequest.newBuilder().POST(HttpRequest.BodyPublishers.ofByteArray(requestPayload)).uri(URI.create(url)).build();
+        System.out.println("Sending Task to " +url);
+        HttpRequest httpRequest = HttpRequest.newBuilder().header("Content-Type", "application/octet-stream").POST(HttpRequest.BodyPublishers.ofByteArray(requestPayload)).uri(URI.create(url)).build();
         return client.sendAsync(httpRequest, HttpResponse.BodyHandlers.ofByteArray()).thenApply(HttpResponse::body).thenApply(responseBody -> (Result) SerializationUtils.deserialize(responseBody));
     }
 }

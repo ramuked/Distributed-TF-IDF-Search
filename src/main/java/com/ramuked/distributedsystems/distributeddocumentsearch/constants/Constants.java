@@ -5,7 +5,6 @@ public class Constants {
 
     public static final class NameSpaces{
         public static final String ELECTION_NAMESPACE = "/election";
-        public static final String REGISTRY_NAMESPACE = "/registry";
         public static final String WORKER_NAMESPACE = "/workers_service_registry";
         public static final String COORDINATOR_NAMESPACE = "/coordinators_service_registry";
 
@@ -33,6 +32,6 @@ public class Constants {
     }
 
     public static final class Directory{
-        public static final String BOOK_DIRECTORY = "./resources/books/";
+        public static final String BOOK_DIRECTORY = "src/main/resources/books";
     }
 }
