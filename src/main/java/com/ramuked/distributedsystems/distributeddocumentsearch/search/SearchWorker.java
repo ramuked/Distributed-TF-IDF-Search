@@ -40,12 +40,13 @@ public class SearchWorker implements OnRequestCallback {
 
     private List<String> parseWordsFromDocuments(String document){
         try{
-            FileReader fileReader  =new FileReader(document);
+            FileReader fileReader  =new FileReader(Constants.Directory.BOOK_DIRECTORY+document);
             BufferedReader bufferedReader = new BufferedReader(fileReader);
             List<String> lines = bufferedReader.lines().toList();
             List<String> words = TFIDF.getWordsFromDocument(lines);
             return words;
         }catch (FileNotFoundException e){
+            e.printStackTrace();
             return Collections.emptyList();
         }
     }

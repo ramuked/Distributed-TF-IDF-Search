@@ -131,10 +131,13 @@ public class SearchCoordinator implements OnRequestCallback {
 
     private static List<List<String>> splitDocumentList(int numberOfWorkers, List<String> documents){
         int numberOfDocumentsPerWorker = (documents.size() + numberOfWorkers - 1)/numberOfWorkers;
+        System.out.println("Total Documents :" +documents.size());
+        System.out.println("Num Workers :"+numberOfWorkers);
+        System.out.println("Number Of Documents Per Worker : "+ numberOfDocumentsPerWorker);
         List<List<String>> workersDocuments = new ArrayList<>();
         for(int i = 0; i < numberOfWorkers; i++){
             int firstDocumentIndex = i * numberOfDocumentsPerWorker;
-            int lastDocumentIndexExclusive = Math.min(documents.size() - 1, firstDocumentIndex + numberOfWorkers);
+            int lastDocumentIndexExclusive = Math.min(documents.size() - 1, firstDocumentIndex + numberOfDocumentsPerWorker);
             if(firstDocumentIndex >= lastDocumentIndexExclusive){
                 break;
             }

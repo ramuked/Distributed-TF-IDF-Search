@@ -3,6 +3,7 @@ package com.ramuked.distributedsystems.distributeddocumentsearch.search;
 import com.ramuked.distributedsystems.distributeddocumentsearch.model.DocumentData;
 
 import javax.print.Doc;
+import java.lang.reflect.Array;
 import java.util.*;
 
 public class TFIDF {
@@ -14,7 +15,10 @@ public class TFIDF {
                 termCount++;
             }
         }
-        return (double)termCount/words.size();
+        System.out.println("Term Count: "+term+" "+termCount);
+        double termFrequency = (double) termCount / (double)words.size();
+        System.out.println("Term Frequency: "+term+" "+termFrequency);
+        return termFrequency;
     }
 
     public static DocumentData createDocumentData(List<String> words, List<String> terms){
@@ -22,6 +26,7 @@ public class TFIDF {
         for(String term : terms){
             documentData.putTermFrequency(term, calculateTermFrequency(words, term));
         }
+        System.out.println(documentData.getTermFrequency());
         return documentData;
     }
 
@@ -70,7 +75,8 @@ public class TFIDF {
 
 
     public static List<String> getWordsFromLine(String line){
-        return Arrays.asList(line.split(" "));
+        String[] words = line.split("(\\.)+|(,)+|( )+|(-)+|(\\?)+|(!)+|(;)+|(:)+|(/d)+|(/n)+");
+        return Arrays.asList(words);
     }
 
     public static List<String> getWordsFromDocument(List<String> lines){
